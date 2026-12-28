@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Styles Station Unisex Salon and Academy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-gray-100 font-sans pb-10">
+
+    <!-- Access Lock Screen -->
+    <div id="accessLockScreen" class="fixed inset-0 z-50 bg-pink-600 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-6 text-center space-y-4">
+            <h2 class="text-lg font-bold text-pink-600">🔒 Styles Station Lock</h2>
+            <p class="text-xs text-gray-600">डॅशबोर्ड उघडण्यासाठी पासवर्ड टाका</p>
+            <form id="accessUnlockForm" class="space-y-3">
+                <input type="password" id="accessPinInput" inputmode="numeric" maxlength="12" required placeholder="पासवर्ड टाका" class="w-full p-2.5 border rounded-lg text-center text-sm tracking-widest focus:ring-2 focus:ring-pink-500">
+                <p id="accessPinError" class="text-xs text-red-600 font-semibold hidden">चुकीचा पासवर्ड! पुन्हा प्रयत्न करा.</p>
+                <button type="submit" class="w-full bg-pink-600 text-white py-2.5 rounded-lg text-sm font-semibold">अनलॉक करा</button>
+            </form>
+        </div>
+    </div>
+
+    <header class="bg-pink-600 text-white p-4 shadow-md text-center">
+        <h1 class="text-xl md:text-2xl font-bold">✨ Styles Station Unisex Salon and Academy</h1>
+        <p class="text-xs text-pink-200 mt-1 italic">"Where style and passion are born"</p>
+        <div class="flex flex-wrap justify-center gap-2 mt-2">
+            <a href="https://www.instagram.com/style_station_unisex_saloon?hvrq=OGlvaDJyeWdiNjc2" target="_blank" class="text-[11px] bg-pink-700 px-2.5 py-0.5 rounded-full text-pink-100 hover:bg-pink-800">📸 @style_station_unisex_saloon</a>
+            <a href="https://www.instagram.com/style_station_mekover_teju?evlk=YzltMG9icTJpNWU0" target="_blank" class="text-[11px] bg-pink-700 px-2.5 py-0.5 rounded-full text-pink-100 hover:bg-pink-800">💄 @style_station_mekover_teju</a>
+        </div>
+    </header>
+
+    <main id="mainDashboard" class="container mx-auto p-4 max-w-4xl hidden">
+
+        <div class="grid grid-cols-3 md:grid-cols-6 gap-2 mb-6">
+            <button type="button" onclick="switchTab('client')" id="btnClient" class="p-3 bg-pink-600 text-white rounded-xl font-bold text-xs text-center shadow">💇‍♀️ Client</button>
+            <button type="button" onclick="switchTab('student')" id="btnStudent" class="p-3 bg-gray-300 text-gray-700 rounded-xl font-bold text-xs text-center">🎓 Student</button>
+            <button type="button" onclick="switchTab('workshop')" id="btnWorkshop" class="p-3 bg-gray-300 text-gray-700 rounded-xl font-bold text-xs text-center">🎨 Workshop</button>
+            <button type="button" onclick="switchTab('reminder')" id="btnReminder" class="p-3 bg-gray-300 text-gray-700 rounded-xl font-bold text-xs text-center flex justify-center items-center gap-1">🔔 Rem <span id="reminderBadge" class="bg-red-500 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span></button>
+            <button type="button" onclick="switchTab('billing')" id="btnBilling" class="p-3 bg-gray-300 text-gray-700 rounded-xl font-bold text-xs text-center">🧾 Billing</button>
+            <button type="button" onclick="switchTab('stock')" id="btnStock" class="p-3 bg-gray-300 text-gray-700 rounded-xl font-bold text-xs text-center">📦 Stock</button>
+        </div>
+
+        <div id="sectionClient" class="tab-content space-y-6">
+            <div class="bg-white p-4 rounded-xl shadow-md">
+                <h2 id="clientFormTitle" class="text-lg font-semibold text-pink-600 mb-3">💇‍♀️ नवीन क्लायंट माहिती भरा</h2>
+                <form id="clientForm" class="space-y-3">
+                    <input type="hidden" id="clientEditIndex" value="-1">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">क्लायंटचे नाव</label>
+                        <input type="text" id="clientName" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-pink-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">मोबाइल नंबर</label>
+                        <input type="tel" id="clientPhone" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-pink-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">घेतलेली सेवा (उदा. Spa)</label>
+                        <input type="text" id="clientService" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-pink-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">सेवेची तारीख</label>
+                        <input type="date" id="clientDate" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-pink-500">
+                    </div>
+                    <button type="submit" id="clientSubmitBtn" class="w-full bg-pink-600 text-white py-2 rounded-lg text-sm font-semibold">क्लायंट सेव्ह करा</button>
+                </form>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-md">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="font-bold text-gray-800 text-sm">📋 जुनी क्लायंट यादी</h3>
+                    <button type="button" onclick="loadFromSheet()" class="text-xs bg-pink-100 text-pink-700 px-2 py-1 rounded font-semibold">🔄 रिफ्रेश डेटा</button>
+                </div>
+                <input type="text" id="searchClient" placeholder="🔍 शोधा..." class="w-full p-2 mb-3 border rounded-lg text-sm" onkeyup="renderClients()">
+                <div id="clientList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+            </div>
+        </div>
+        <div id="sectionStudent" class="tab-content space-y-6 hidden">
+            <div class="bg-white p-4 rounded-xl shadow-md">
+                <h2 id="studentFormTitle" class="text-lg font-semibold text-purple-600 mb-3">🎓 नवीन विद्यार्थी माहिती भरा</h2>
+                <form id="studentForm" class="space-y-3">
+                    <input type="hidden" id="studentEditIndex" value="-1">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">विद्यार्थ्याचे नाव</label>
+                        <input type="text" id="studentName" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">पत्ता</label>
+                        <input type="text" id="studentAddress" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700">तयार बॅच निवडा (Dropdown)</label>
+                            <select id="studentBatchSelect" onchange="onBatchSelectChange()" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white">
+                                <option value="">-- नवीन बॅच नंबर खाली लिहा --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700">बॅच नंबर (उदा. 1, 2, 3...)</label>
+                            <input type="number" min="1" id="studentBatchNum" placeholder="1 टाकल्यास 'बॅच नंबर -१' बनेल" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">कोर्सचे नाव</label>
+                        <input type="text" id="studentCourse" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700">भरलेली फी</label>
+                            <input type="number" id="paidFee" required class="w-full mt-1 p-2 border rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700">एकूण फी</label>
+                            <input type="number" id="totalFee" required class="w-full mt-1 p-2 border rounded-lg text-sm">
+                        </div>
+                    </div>
+                    <button type="submit" id="studentSubmitBtn" class="w-full bg-purple-600 text-white py-2 rounded-lg text-sm font-semibold">विद्यार्थी सेव्ह करा</button>
+                </form>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-md">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                    <h3 class="font-bold text-gray-800 text-sm">📁 बॅच फोल्डर्स व विद्यार्थी यादी</h3>
+                    <select id="filterBatchView" onchange="renderStudents()" class="p-1.5 border rounded-lg text-xs bg-purple-50 font-semibold text-purple-800">
+                        <option value="ALL">सर्व बॅच (All Batches)</option>
+                    </select>
+                </div>
+                <div id="batchFoldersBar" class="flex flex-wrap gap-1.5 mb-3"></div>
+                <input type="text" id="searchStudent" placeholder="🔍 नाव किंवा पत्ता शोधा..." class="w-full p-2 mb-3 border rounded-lg text-sm" onkeyup="renderStudents()">
+                <div id="studentList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <div id="sectionWorkshop" class="tab-content space-y-6 hidden">
+            <div class="bg-white p-4 rounded-xl shadow-md">
+                <h2 id="workshopFormTitle" class="text-lg font-semibold text-teal-600 mb-3">🎨 नवीन वर्कशॉप नोंदणी</h2>
+                <form id="workshopForm" class="space-y-3">
+                    <input type="hidden" id="workshopEditIndex" value="-1">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700">वर्कशॉप क्रमांक (Dropdown)</label>
+                            <select id="workshopNumSelect" onchange="onWorkshopSelectChange()" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white">
+                                <option value="">-- नवीन क्रमांक खाली टाका --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700">१. वर्कशॉप क्रमांक (1, 2, 3...)</label>
+                            <input type="number" min="1" id="workshopNum" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">२. संपूर्ण नाव</label>
+                        <input type="text" id="workshopName" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">३. व्हॉट्सॲप नंबर</label>
+                        <input type="tel" id="workshopPhone" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">४. पत्ता</label>
+                        <input type="text" id="workshopAddress" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">५. जमा फी (₹)</label>
+                        <input type="number" id="workshopFee" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <button type="submit" id="workshopSubmitBtn" class="w-full bg-teal-600 text-white py-2 rounded-lg text-sm font-semibold">वर्कशॉप नोंद सेव्ह करा</button>
+                </form>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-md">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                    <h3 class="font-bold text-gray-800 text-sm">📋 वर्कशॉप यादी</h3>
+                    <select id="filterWorkshopNum" onchange="renderWorkshops()" class="p-1.5 border rounded-lg text-xs bg-teal-50 font-semibold text-teal-800">
+                        <option value="ALL">सर्व वर्कशॉप क्रमांक</option>
+                    </select>
+                </div>
+                <input type="text" id="searchWorkshop" placeholder="🔍 नाव किंवा पत्ता शोधा..." class="w-full p-2 mb-3 border rounded-lg text-sm" onkeyup="renderWorkshops()">
+                <div id="workshopList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+            </div>
+        </div>
+        <div id="sectionReminder" class="tab-content space-y-6 hidden">
+            <div class="bg-white p-4 rounded-xl shadow-md">
+                <h2 class="text-lg font-semibold text-yellow-700 mb-2">🔔 मासिक रिमाइंडर्स (१ महिना पूर्ण)</h2>
+                <div id="reminderList" class="space-y-3 mt-3"></div>
+            </div>
+        </div>
+
+        <div id="sectionBilling" class="tab-content space-y-6 hidden">
+            <div class="bg-white p-4 rounded-xl shadow-md">
+                <h2 id="billingFormTitle" class="text-lg font-semibold text-green-600 mb-3">🧾 बिल आणि PDF पावती तयार करा</h2>
+                <form id="billingForm" class="space-y-3">
+                    <input type="hidden" id="billingEditIndex" value="-1">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">ग्राहकाचे नाव</label>
+                        <input type="text" id="billCustomer" required class="w-full mt-1 p-2 border rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">मोबाइल नंबर (WhatsApp साठी)</label>
+                        <input type="tel" id="billPhone" required class="w-full mt-1 p-2 border rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">सेवा / प्रॉडक्ट</label>
+                        <input type="text" id="billService" required class="w-full mt-1 p-2 border rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">रक्कम (₹)</label>
+                        <input type="number" id="billAmount" required class="w-full mt-1 p-2 border rounded-lg text-sm">
+                    </div>
+                    <button type="submit" id="billingSubmitBtn" class="w-full bg-green-600 text-white py-2 rounded-lg text-sm font-semibold">बिल सेव्ह करा</button>
+                </form>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-md">
+                <h3 class="font-bold text-gray-800 mb-2 text-sm">📋 जुनी बिल्स (PDF डाऊनलोड आणि शेअर)</h3>
+                <div id="billingList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <div id="sectionStock" class="tab-content space-y-6 hidden">
+            <div class="bg-white p-4 rounded-xl shadow-md">
+                <h2 id="stockFormTitle" class="text-lg font-semibold text-blue-600 mb-3">📦 प्रॉडक्ट स्टॉक जोडा</h2>
+                <form id="stockForm" class="space-y-3">
+                    <input type="hidden" id="stockEditIndex" value="-1">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">प्रॉडक्टचे नाव</label>
+                        <input type="text" id="stockName" required class="w-full mt-1 p-2 border rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700">नग (Quantity)</label>
+                        <input type="number" id="stockQty" required class="w-full mt-1 p-2 border rounded-lg text-sm">
+                    </div>
+                    <button type="submit" id="stockSubmitBtn" class="w-full bg-blue-600 text-white py-2 rounded-lg text-sm font-semibold">स्टॉक सेव्ह करा</button>
+                </form>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-md">
+                <h3 class="font-bold text-gray-800 mb-2 text-sm">📦 सध्याचा स्टॉक</h3>
+                <div id="stockList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            </div>
+        </div>
+
+    </main>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmqJtv_qNPiy1XOyZsBfthko9bACAbqOvid0eNFxvnqw8DqY1EuH4N_V4M3Kn5Sy9B/exec";
+const ACCESS_PIN = "230800";
+const ACCESS_SESSION_KEY = "styles_station_unlocked_v1";
+
+function applyAccessLockState() {
+  const isUnlocked = sessionStorage.getItem(ACCESS_SESSION_KEY) === "true";
+  const lockScreen = document.getElementById("accessLockScreen");
+  const mainDashboard = document.getElementById("mainDashboard");
+
+  if (lockScreen) lockScreen.classList.toggle("hidden", isUnlocked);
+  if (mainDashboard) mainDashboard.classList.toggle("hidden", !isUnlocked);
+}
+
+document.getElementById("accessUnlockForm")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const entered = document.getElementById("accessPinInput").value.trim();
+  const errorEl = document.getElementById("accessPinError");
+
+  if (entered === ACCESS_PIN) {
+    sessionStorage.setItem(ACCESS_SESSION_KEY, "true");
+    if (errorEl) errorEl.classList.add("hidden");
+    applyAccessLockState();
+    loadFromSheet();
+  } else {
+    if (errorEl) errorEl.classList.remove("hidden");
+    document.getElementById("accessPinInput").value = "";
+  }
+});
+
+applyAccessLockState();
+
+const INSTA_1 = "https://www.instagram.com/style_station_unisex_saloon?hvrq=OGlvaDJyeWdiNjc2";
+const INSTA_2 = "https://www.instagram.com/style_station_mekover_teju?evlk=YzltMG9icTJpNWU0";
+const WA_GROUP_INVITE = "Open this link to join my WhatsApp Group: https://chat.whatsapp.com/DzuGmPfEartECbFFt0mtg4?s=sw&p=i&mlu=4&ilr=4&iam=2";
+
+let clients = JSON.parse(localStorage.getItem('clients')) || [];
+let students = JSON.parse(localStorage.getItem('students')) || [];
+let batches = JSON.parse(localStorage.getItem('batches')) || [];
+let workshops = JSON.parse(localStorage.getItem('workshops')) || [];
+let bills = JSON.parse(localStorage.getItem('bills')) || [];
+let stocks = JSON.parse(localStorage.getItem('stocks')) || [];
+
+const marathiDigits = ['०','१','२','३','४','५','६','७','८','९'];
+function toMarathiNum(num) {
+  return String(num).split('').map(ch => (ch >= '0' && ch <= '9') ? marathiDigits[Number(ch)] : ch).join('');
+}
+function formatBatchFolderName(num) {
+  return `बॅच नंबर -${toMarathiNum(num)}`;
+}
+function ensureBatchExists(num) {
+  let n = Number(num);
+  if (!n || n < 1) return;
+  let folderName = formatBatchFolderName(n);
+  if (!batches.some(b => Number(b.num) === n)) {
+    batches.push({ num: n, folderName: folderName });
+    batches.sort((a, b) => Number(a.num) - Number(b.num));
+  }
+}
+
+function saveLocal() {
+  localStorage.setItem('clients', JSON.stringify(clients));
+  localStorage.setItem('students', JSON.stringify(students));
+  localStorage.setItem('batches', JSON.stringify(batches));
+  localStorage.setItem('workshops', JSON.stringify(workshops));
+  localStorage.setItem('bills', JSON.stringify(bills));
+  localStorage.setItem('stocks', JSON.stringify(stocks));
+}
+
+function buildFlatRecords() {
+  let records = [];
+  clients.forEach(c => records.push({ type: "Client", name: c.name, phone: c.phone, serviceOrCourse: c.service, dateOrPaid: c.date, totalOrQty: "" }));
+  students.forEach(s => records.push({ type: "Student", name: s.name, phone: s.address || "", serviceOrCourse: `${s.course} | ${s.batchFolder || formatBatchFolderName(s.batchNum || 1)}`, dateOrPaid: s.paid, totalOrQty: s.total }));
+  workshops.forEach(w => records.push({ type: "Workshop", name: w.name, phone: w.phone, serviceOrCourse: `Workshop-${w.num} | ${w.address}`, dateOrPaid: w.fee, totalOrQty: w.num }));
+  bills.forEach(b => records.push({ type: "Bill", name: b.customer, phone: b.phone || "", serviceOrCourse: b.service, dateOrPaid: b.date || getTodayDateStr(), totalOrQty: b.amount }));
+  stocks.forEach(st => records.push({ type: "Stock", name: st.name, phone: "", serviceOrCourse: "", dateOrPaid: st.qty, totalOrQty: "" }));
+  return records;
+}
+
+async function syncToSheet() {
+  saveLocal();
+  if (!SCRIPT_URL || SCRIPT_URL === "PASTE_YOUR_WEB_APP_URL_HERE") return;
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "syncAll", records: buildFlatRecords() })
+    });
+  } catch (err) {}
+}
+
+async function loadFromSheet() {
+  if (!SCRIPT_URL || SCRIPT_URL === "PASTE_YOUR_WEB_APP_URL_HERE") {
+    renderAll();
+    return;
+  }
+  try {
+    const res = await fetch(SCRIPT_URL);
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length > 0) {
+      clients = []; students = []; workshops = []; bills = []; stocks = [];
+      rows.forEach(r => {
+        if (r.type === "Client") clients.push({ name: r.name, phone: r.phone, service: r.serviceOrCourse, date: r.dateOrPaid });
+        else if (r.type === "Student") {
+          let parts = String(r.serviceOrCourse || '').split(' | ');
+          let bFolder = parts[1] || formatBatchFolderName(1);
+          let matchNum = (bFolder.match(/\d+/) || ["1"])[0];
+          ensureBatchExists(matchNum);
+          students.push({ name: r.name, address: r.phone || "", batchNum: Number(matchNum), batchFolder: bFolder, course: parts[0] || "", paid: Number(r.dateOrPaid) || 0, total: Number(r.totalOrQty) || 0 });
+        }
+        else if (r.type === "Workshop") {
+          let parts = String(r.serviceOrCourse || '').split(' | ');
+          let wNum = Number(r.totalOrQty || (parts[0] || '').replace(/\D/g, '') || 1);
+          workshops.push({ num: wNum, name: r.name, phone: r.phone, address: parts[1] || "", fee: Number(r.dateOrPaid) || 0 });
+        }
+        else if (r.type === "Bill") bills.push({ customer: r.name, phone: r.phone, service: r.serviceOrCourse, date: r.dateOrPaid, amount: r.totalOrQty });
+        else if (r.type === "Stock") stocks.push({ name: r.name, qty: r.dateOrPaid });
+      });
+      saveLocal();
+    }
+  } catch (err) {}
+  renderAll();
+}
+
+function renderAll() {
+  students.forEach(s => ensureBatchExists(s.batchNum || 1));
+  refreshBatchDropdowns();
+  refreshWorkshopDropdowns();
+  renderClients();
+  renderStudents();
+  renderWorkshops();
+  renderReminders();
+  renderBills();
+  renderStock();
+  updateReminderCount();
+}
+
+function switchTab(tabName) {
+  const tabs = ['client', 'student', 'workshop', 'reminder', 'billing', 'stock'];
+  tabs.forEach(t => {
+    let cap = t.charAt(0).toUpperCase() + t.slice(1);
+    let sec = document.getElementById('section' + cap);
+    let btn = document.getElementById('btn' + cap);
+    if (sec) sec.classList.add('hidden');
+    if (btn) {
+      btn.className = t === 'reminder'
+        ? "p-3 bg-gray-300 text-gray-700 rounded-xl font-bold text-xs text-center flex justify-center items-center gap-1"
+        : "p-3 bg-gray-300 text-gray-700 rounded-xl font-bold text-xs text-center";
+    }
+  });
+
+  let activeCap = tabName.charAt(0).toUpperCase() + tabName.slice(1);
+  let activeSec = document.getElementById('section' + activeCap);
+  let activeBtn = document.getElementById('btn' + activeCap);
+  if (activeSec) activeSec.classList.remove('hidden');
+
+  if (tabName === 'client') {
+    if (activeBtn) activeBtn.className = "p-3 bg-pink-600 text-white rounded-xl font-bold text-xs text-center shadow";
+    renderClients();
+  } else if (tabName === 'student') {
+    if (activeBtn) activeBtn.className = "p-3 bg-purple-600 text-white rounded-xl font-bold text-xs text-center shadow";
+    refreshBatchDropdowns();
+    renderStudents();
+  } else if (tabName === 'workshop') {
+    if (activeBtn) activeBtn.className = "p-3 bg-teal-600 text-white rounded-xl font-bold text-xs text-center shadow";
+    refreshWorkshopDropdowns();
+    renderWorkshops();
+  } else if (tabName === 'reminder') {
+    if (activeBtn) activeBtn.className = "p-3 bg-yellow-600 text-white rounded-xl font-bold text-xs text-center shadow flex justify-center items-center gap-1";
+    renderReminders();
+  } else if (tabName === 'billing') {
+    if (activeBtn) activeBtn.className = "p-3 bg-green-600 text-white rounded-xl font-bold text-xs text-center shadow";
+    renderBills();
+  } else if (tabName === 'stock') {
+    if (activeBtn) activeBtn.className = "p-3 bg-blue-600 text-white rounded-xl font-bold text-xs text-center shadow";
+    renderStock();
+  }
+}
+
+const getTodayDateStr = () => new Date().toISOString().split('T')[0];
+
+function instaFooterText() {
+  return `Instagram 1: ${INSTA_1}\nInstagram 2: ${INSTA_2}`;
+}
+
+document.getElementById('clientForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  let editIdx = Number(document.getElementById('clientEditIndex').value);
+  let clientData = {
+    name: document.getElementById('clientName').value,
+    phone: document.getElementById('clientPhone').value,
+    service: document.getElementById('clientService').value,
+    date: document.getElementById('clientDate').value
+  };
+  if (editIdx === -1) { clients.push(clientData); alert('क्लायंट सेव्ह झाला!'); }
+  else {
+    clients[editIdx] = clientData;
+    document.getElementById('clientEditIndex').value = "-1";
+    document.getElementById('clientSubmitBtn').innerText = "क्लायंट सेव्ह करा";
+    document.getElementById('clientFormTitle').innerText = "💇‍♀️ नवीन क्लायंट माहिती भरा";
+    alert('क्लायंट अपडेट झाला!');
+  }
+  document.getElementById('clientForm').reset();
+  renderClients(); updateReminderCount(); syncToSheet();
+});
+
+function renderClients() {
+  let list = document.getElementById('clientList'); list.innerHTML = '';
+  let search = document.getElementById('searchClient').value.toLowerCase();
+  let filtered = clients.filter(c => c.name.toLowerCase().includes(search) || String(c.phone).includes(search));
+  if (filtered.length === 0) { list.innerHTML = `<p class="text-gray-400 text-xs text-center">डेटा नाही.</p>`; return; }
+  filtered.forEach((c) => {
+    let originalIdx = clients.indexOf(c);
+    let cleanPhone = String(c.phone || '').replace(/\D/g, '');
+    let waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+    let groupText = `${WA_GROUP_INVITE}\n\n${instaFooterText()}`;
+    let groupUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(groupText)}`;
+
+    list.innerHTML += `<div class="p-2.5 bg-gray-50 border rounded-lg flex justify-between items-start gap-2 text-xs">
+      <div><b>${c.name}</b> (${c.phone})<br><span class="text-gray-600">${c.service} | ${c.date}</span></div>
+      <div class="flex flex-col items-end gap-1.5 font-bold shrink-0">
+        <div class="flex gap-2">
+          <button type="button" onclick="editClient(${originalIdx})" class="text-blue-600">एडिट</button>
+          <button type="button" onclick="deleteData('clients', ${originalIdx})" class="text-red-500">डिलीट</button>
+        </div>
+        <a href="${groupUrl}" target="_blank" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-[11px] font-bold">add Group</a>
+      </div>
+    </div>`;
+  });
+}
+
+function editClient(index) {
+  let c = clients[index];
+  document.getElementById('clientName').value = c.name;
+  document.getElementById('clientPhone').value = c.phone;
+  document.getElementById('clientService').value = c.service;
+  document.getElementById('clientDate').value = c.date;
+  document.getElementById('clientEditIndex').value = index;
+  document.getElementById('clientSubmitBtn').innerText = "क्लायंट अपडेट करा";
+  document.getElementById('clientFormTitle').innerText = "✏️ क्लायंट माहिती बदला (Edit)";
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function refreshBatchDropdowns() {
+  const selectForm = document.getElementById('studentBatchSelect');
+  const filterView = document.getElementById('filterBatchView');
+  const foldersBar = document.getElementById('batchFoldersBar');
+  const currentFilter = filterView ? filterView.value : 'ALL';
+
+  if (selectForm) {
+    selectForm.innerHTML = `<option value="">-- नवीन बॅच नंबर खाली लिहा --</option>`;
+    batches.forEach(b => {
+      let label = b.folderName || formatBatchFolderName(b.num);
+      selectForm.innerHTML += `<option value="${b.num}">${label}</option>`;
+    });
+  }
+
+  if (filterView) {
+    filterView.innerHTML = `<option value="ALL">सर्व बॅच (All Batches)</option>`;
+    batches.forEach(b => {
+      let label = b.folderName || formatBatchFolderName(b.num);
+      filterView.innerHTML += `<option value="${b.num}">${label}</option>`;
+    });
+    if ([...filterView.options].some(o => o.value === currentFilter)) {
+      filterView.value = currentFilter;
+    }
+  }
+
+  if (foldersBar) {
+    foldersBar.innerHTML = '';
+    batches.forEach(b => {
+      let label = b.folderName || formatBatchFolderName(b.num);
+      let count = students.filter(s => Number(s.batchNum) === Number(b.num)).length;
+      foldersBar.innerHTML += `<button type="button" onclick="selectBatchFolderFilter(${b.num})" class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 text-[11px] font-bold">📁 ${label} (${count})</button>`;
+    });
+  }
+}
+
+function onBatchSelectChange() {
+  const selVal = document.getElementById('studentBatchSelect').value;
+  if (selVal) document.getElementById('studentBatchNum').value = selVal;
+}
+
+function selectBatchFolderFilter(num) {
+  document.getElementById('filterBatchView').value = String(num);
+  renderStudents();
+}
+
+document.getElementById('studentForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  let editIdx = Number(document.getElementById('studentEditIndex').value);
+  let batchNum = Number(document.getElementById('studentBatchNum').value) || 1;
+  ensureBatchExists(batchNum);
+  let batchFolder = formatBatchFolderName(batchNum);
+
+  let studentData = {
+    name: document.getElementById('studentName').value,
+    address: document.getElementById('studentAddress').value,
+    batchNum: batchNum,
+    batchFolder: batchFolder,
+    course: document.getElementById('studentCourse').value,
+    paid: Number(document.getElementById('paidFee').value),
+    total: Number(document.getElementById('totalFee').value)
+  };
+
+  if (editIdx === -1) { students.push(studentData); alert(`विद्यार्थी "${batchFolder}" मध्ये सेव्ह झाला!`); }
+  else {
+    students[editIdx] = studentData;
+    document.getElementById('studentEditIndex').value = "-1";
+    document.getElementById('studentSubmitBtn').innerText = "विद्यार्थी सेव्ह करा";
+    document.getElementById('studentFormTitle').innerText = "🎓 नवीन विद्यार्थी माहिती भरा";
+    alert('विद्यार्थी अपडेट झाला!');
+  }
+
+  document.getElementById('studentForm').reset();
+  refreshBatchDropdowns();
+  renderStudents();
+  syncToSheet();
+});
+
+function renderStudents() {
+  let list = document.getElementById('studentList'); list.innerHTML = '';
+  let search = document.getElementById('searchStudent').value.toLowerCase();
+  let batchFilter = document.getElementById('filterBatchView').value;
+
+  let filtered = students.filter(s => {
+    let matchSearch = s.name.toLowerCase().includes(search) || String(s.address || '').toLowerCase().includes(search) || s.course.toLowerCase().includes(search);
+    let matchBatch = (batchFilter === 'ALL') || (Number(s.batchNum) === Number(batchFilter));
+    return matchSearch && matchBatch;
+  });
+
+  if (filtered.length === 0) { list.innerHTML = `<p class="text-gray-400 text-xs text-center">डेटा नाही.</p>`; return; }
+  filtered.forEach((s) => {
+    let originalIdx = students.indexOf(s);
+    let folderLabel = s.batchFolder || formatBatchFolderName(s.batchNum || 1);
+    let pending = s.total - s.paid;
+    list.innerHTML += `<div class="p-2.5 bg-gray-50 border rounded-lg flex justify-between items-center text-xs">
+      <div>
+        <b>${s.name}</b> <span class="bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-bold">${folderLabel}</span><br>
+        <span class="text-gray-600">पत्ता: ${s.address || '-'} | कोर्स: ${s.course}</span><br>
+        भरलेली: ₹${s.paid} | बाकी: ₹${pending}
+      </div>
+      <div class="flex gap-2 font-bold">
+        <button type="button" onclick="editStudent(${originalIdx})" class="text-blue-600">एडिट</button>
+        <button type="button" onclick="deleteData('students', ${originalIdx})" class="text-red-500">डिलीट</button>
+      </div>
+    </div>`;
+  });
+}
+
+function editStudent(index) {
+  let s = students[index];
+  ensureBatchExists(s.batchNum || 1);
+  refreshBatchDropdowns();
+  document.getElementById('studentName').value = s.name;
+  document.getElementById('studentAddress').value = s.address || '';
+  document.getElementById('studentBatchNum').value = s.batchNum || 1;
+  document.getElementById('studentBatchSelect').value = String(s.batchNum || 1);
+  document.getElementById('studentCourse').value = s.course;
+  document.getElementById('paidFee').value = s.paid;
+  document.getElementById('totalFee').value = s.total;
+  document.getElementById('studentEditIndex').value = index;
+  document.getElementById('studentSubmitBtn').innerText = "विद्यार्थी अपडेट करा";
+  document.getElementById('studentFormTitle').innerText = "✏️ विद्यार्थी माहिती बदला (Edit)";
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function refreshWorkshopDropdowns() {
+  const selectForm = document.getElementById('workshopNumSelect');
+  const filterView = document.getElementById('filterWorkshopNum');
+  const currentFilter = filterView ? filterView.value : 'ALL';
+  const uniqueNums = [...new Set(workshops.map(w => Number(w.num)).filter(Boolean))].sort((a, b) => a - b);
+
+  if (selectForm) {
+    selectForm.innerHTML = `<option value="">-- नवीन क्रमांक खाली टाका --</option>`;
+    uniqueNums.forEach(n => {
+      selectForm.innerHTML += `<option value="${n}">वर्कशॉप क्रमांक ${n}</option>`;
+    });
+  }
+
+  if (filterView) {
+    filterView.innerHTML = `<option value="ALL">सर्व वर्कशॉप क्रमांक</option>`;
+    uniqueNums.forEach(n => {
+      filterView.innerHTML += `<option value="${n}">वर्कशॉप क्रमांक ${n}</option>`;
+    });
+    if ([...filterView.options].some(o => o.value === currentFilter)) {
+      filterView.value = currentFilter;
+    }
+  }
+}
+
+function onWorkshopSelectChange() {
+  const val = document.getElementById('workshopNumSelect').value;
+  if (val) document.getElementById('workshopNum').value = val;
+}
+
+document.getElementById('workshopForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  let editIdx = Number(document.getElementById('workshopEditIndex').value);
+  let wData = {
+    num: Number(document.getElementById('workshopNum').value),
+    name: document.getElementById('workshopName').value,
+    phone: document.getElementById('workshopPhone').value,
+    address: document.getElementById('workshopAddress').value,
+    fee: Number(document.getElementById('workshopFee').value)
+  };
+  if (editIdx === -1) { workshops.push(wData); alert('वर्कशॉप नोंद सेव्ह झाली!'); }
+  else {
+    workshops[editIdx] = wData;
+    document.getElementById('workshopEditIndex').value = "-1";
+    document.getElementById('workshopSubmitBtn').innerText = "वर्कशॉप नोंद सेव्ह करा";
+    document.getElementById('workshopFormTitle').innerText = "🎨 नवीन वर्कशॉप नोंदणी";
+    alert('वर्कशॉप नोंद अपडेट झाली!');
+  }
+  document.getElementById('workshopForm').reset();
+  refreshWorkshopDropdowns();
+  renderWorkshops();
+  syncToSheet();
+});
+
+function renderWorkshops() {
+  let list = document.getElementById('workshopList'); list.innerHTML = '';
+  let search = document.getElementById('searchWorkshop').value.toLowerCase();
+  let filterNum = document.getElementById('filterWorkshopNum').value;
+
+  let filtered = workshops.filter(w => {
+    let mSearch = w.name.toLowerCase().includes(search) || String(w.address || '').toLowerCase().includes(search) || String(w.phone).includes(search);
+    let mNum = (filterNum === 'ALL') || (Number(w.num) === Number(filterNum));
+    return mSearch && mNum;
+  });
+
+  if (filtered.length === 0) { list.innerHTML = `<p class="text-gray-400 text-xs text-center">डेटा नाही.</p>`; return; }
+  filtered.forEach((w) => {
+    let originalIdx = workshops.indexOf(w);
+    list.innerHTML += `<div class="p-2.5 bg-gray-50 border rounded-lg flex justify-between items-center text-xs">
+      <div>
+        <span class="bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded font-bold">वर्कशॉप क्र. ${w.num}</span> <b>${w.name}</b> (${w.phone})<br>
+        <span class="text-gray-600">पत्ता: ${w.address}</span> | <span class="text-teal-700 font-bold">जमा फी: ₹${w.fee}</span>
+      </div>
+      <div class="flex gap-2 font-bold">
+        <button type="button" onclick="editWorkshop(${originalIdx})" class="text-blue-600">एडिट</button>
+        <button type="button" onclick="deleteData('workshops', ${originalIdx})" class="text-red-500">डिलीट</button>
+      </div>
+    </div>`;
+  });
+}
+
+function editWorkshop(index) {
+  let w = workshops[index];
+  refreshWorkshopDropdowns();
+  document.getElementById('workshopNum').value = w.num;
+  document.getElementById('workshopNumSelect').value = String(w.num);
+  document.getElementById('workshopName').value = w.name;
+  document.getElementById('workshopPhone').value = w.phone;
+  document.getElementById('workshopAddress').value = w.address;
+  document.getElementById('workshopFee').value = w.fee;
+  document.getElementById('workshopEditIndex').value = index;
+  document.getElementById('workshopSubmitBtn').innerText = "वर्कशॉप नोंद अपडेट करा";
+  document.getElementById('workshopFormTitle').innerText = "✏️ वर्कशॉप माहिती बदला (Edit)";
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderReminders() {
+  let list = document.getElementById('reminderList'); list.innerHTML = '';
+  let today = getTodayDateStr(); let html = '';
+  clients.forEach(c => {
+    let remDate = new Date(c.date); remDate.setMonth(remDate.getMonth() + 1);
+    if (remDate.toISOString().split('T')[0] <= today) {
+      let msg = `नमस्कार ${c.name}, Styles Station Unisex Salon & Academy मधून संपर्क करत आहोत. महिनाभरापूर्वी तुम्ही आमच्याकडे ${c.service} सर्व्हिस घेतली होती. तुमच्या स्कीन आणि हेअर केअरची काळजी घेण्यासाठी आम्ही पुन्हा एकदा तुमच्या स्वागतासाठी तयार आहोत. अपॉइंटमेंट बुक करण्यासाठी संपर्क करा. धन्यवाद! ✨\n\n${instaFooterText()}`;
+      html += `<div class="p-3 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg flex justify-between items-center text-xs"><div><b>${c.name}</b> (${c.phone})<br><span class="text-yellow-700">${c.service} साठी १ महिना पूर्ण!</span></div><a href="https://wa.me/91${c.phone}?text=${encodeURIComponent(msg)}" target="_blank" class="bg-green-600 text-white px-2.5 py-1.5 rounded font-bold">WhatsApp</a></div>`;
+    }
+  });
+  list.innerHTML = html || `<p class="text-gray-500 text-xs text-center py-4">सध्या कोणतेही रिमाइंडर्स नाहीत.</p>`;
+}
+
+function updateReminderCount() {
+  let today = getTodayDateStr(); let count = 0;
+  clients.forEach(c => { let remDate = new Date(c.date); remDate.setMonth(remDate.getMonth() + 1); if (remDate.toISOString().split('T')[0] <= today) count++; });
+  document.getElementById('reminderBadge').innerText = count;
+}
+
+document.getElementById('billingForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  let editIdx = Number(document.getElementById('billingEditIndex').value);
+  let billData = { customer: document.getElementById('billCustomer').value, phone: document.getElementById('billPhone').value, service: document.getElementById('billService').value, amount: document.getElementById('billAmount').value, date: getTodayDateStr() };
+  if (editIdx === -1) { bills.push(billData); alert('बिल सेव्ह झाले! खालील यादीतून PDF डाऊनलोड करू शकता.'); }
+  else { bills[editIdx] = billData; document.getElementById('billingEditIndex').value = "-1"; document.getElementById('billingSubmitBtn').innerText = "बिल सेव्ह करा"; document.getElementById('billingFormTitle').innerText = "🧾 बिल आणि PDF पावती तयार करा"; alert('बिल अपडेट झाले!'); }
+  document.getElementById('billingForm').reset();
+  renderBills(); syncToSheet();
+});
+
+function renderBills() {
+  let list = document.getElementById('billingList'); list.innerHTML = '';
+  if (bills.length === 0) { list.innerHTML = `<p class="text-gray-400 text-xs text-center">कोणतेही बिल नाही.</p>`; return; }
+  bills.forEach((b, idx) => {
+    let waMsg = `✨ *Styles Station Unisex Salon & Academy* ✨\n_"Where style and passion are born"_\n--------------------------------\nग्राहक: ${b.customer}\nसेवा: ${b.service}\nएकूण रक्कम: ₹${b.amount}\nतारीख: ${b.date || getTodayDateStr()}\n--------------------------------\nधन्यवाद! 🙏\n${instaFooterText()}`;
+    let phoneLink = b.phone ? `91${b.phone}` : '';
+    list.innerHTML += `<div class="p-2.5 bg-gray-50 border rounded-lg flex flex-col gap-2 text-xs"><div class="flex justify-between items-center"><div><b>${b.customer}</b> ${b.phone ? '(' + b.phone + ')' : ''}<br><span class="text-gray-600">${b.service}</span> | <span class="text-green-600 font-bold">₹${b.amount}</span></div><div class="flex gap-2 font-bold"><button type="button" onclick="editBill(${idx})" class="text-blue-600">एडिट</button><button type="button" onclick="deleteData('bills', ${idx})" class="text-red-500">डिलीट</button></div></div><div class="flex gap-2 pt-1 border-t"><button type="button" onclick="downloadBillPDF(${idx})" class="flex-1 bg-red-600 text-white py-1.5 rounded font-bold text-center">📄 PDF डाऊनलोड</button><a href="https://wa.me/${phoneLink}?text=${encodeURIComponent(waMsg)}" target="_blank" class="flex-1 bg-green-600 text-white py-1.5 rounded font-bold text-center">💬 WhatsApp पाठवा</a></div></div>`;
+  });
+}
+
+function downloadBillPDF(index) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: [148, 210] });
+  let b = bills[index]; let billDate = b.date || getTodayDateStr();
+  doc.setFillColor(219, 39, 119); doc.rect(0, 0, 148, 42, "F");
+  doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+  doc.text("Styles Station Unisex Salon & Academy", 74, 14, { align: "center" });
+  doc.setFont("helvetica", "italic"); doc.setFontSize(8.5);
+  doc.text('"Where style and passion are born"', 74, 21, { align: "center" });
+  doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
+  doc.text("IG 1: @style_station_unisex_saloon", 74, 29, { align: "center" });
+  doc.text("IG 2: @style_station_mekover_teju", 74, 35, { align: "center" });
+
+  doc.setTextColor(40, 40, 40); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+  doc.text("INVOICE / RECEIPT", 74, 53, { align: "center" });
+  doc.setFontSize(9); doc.setFont("helvetica", "normal");
+  doc.text(`Receipt No: #SS-${1001 + index}`, 14, 64); doc.text(`Date: ${billDate}`, 134, 64, { align: "right" });
+  doc.setDrawColor(200, 200, 200); doc.line(14, 68, 134, 68);
+  doc.setFont("helvetica", "bold"); doc.text("Customer Details:", 14, 77);
+  doc.setFont("helvetica", "normal"); doc.text(`Name: ${b.customer}`, 14, 84);
+  if (b.phone) doc.text(`Mobile: ${b.phone}`, 14, 90);
+  doc.setFillColor(243, 244, 246); doc.rect(14, 98, 120, 9, "F");
+  doc.setFont("helvetica", "bold"); doc.text("Service / Product Description", 18, 104); doc.text("Amount", 130, 104, { align: "right" });
+  doc.setFont("helvetica", "normal"); doc.text(b.service, 18, 115); doc.text(`Rs. ${b.amount}/-`, 130, 115, { align: "right" });
+  doc.line(14, 122, 134, 122);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text(`Total Paid: Rs. ${b.amount}/-`, 130, 131, { align: "right" });
+
+  doc.setDrawColor(219, 39, 119); doc.line(14, 162, 134, 162);
+  doc.setFontSize(9); doc.setTextColor(219, 39, 119); doc.text("Thank you for visiting Styles Station!", 74, 169, { align: "center" });
+  doc.setFontSize(8); doc.setTextColor(80, 80, 80);
+  doc.textWithLink("Instagram: @style_station_unisex_saloon", 74, 177, { align: "center", url: INSTA_1 });
+  doc.textWithLink("Instagram: @style_station_mekover_teju", 74, 184, { align: "center", url: INSTA_2 });
+  doc.save(`Styles_Station_Bill_${b.customer}.pdf`);
+}
+
+function editBill(index) {
+  let b = bills[index];
+  document.getElementById('billCustomer').value = b.customer; document.getElementById('billPhone').value = b.phone || ''; document.getElementById('billService').value = b.service; document.getElementById('billAmount').value = b.amount;
+  document.getElementById('billingEditIndex').value = index; document.getElementById('billingSubmitBtn').innerText = "बिल अपडेट करा"; document.getElementById('billingFormTitle').innerText = "✏️ बिल माहिती बदला (Edit)";
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('stockForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  let editIdx = Number(document.getElementById('stockEditIndex').value);
+  let stockData = { name: document.getElementById('stockName').value, qty: document.getElementById('stockQty').value };
+  if (editIdx === -1) { stocks.push(stockData); alert('स्टॉक सेव्ह झाला!'); }
+  else { stocks[editIdx] = stockData; document.getElementById('stockEditIndex').value = "-1"; document.getElementById('stockSubmitBtn').innerText = "स्टॉक सेव्ह करा"; document.getElementById('stockFormTitle').innerText = "📦 प्रॉडक्ट स्टॉक जोडा"; alert('स्टॉक अपडेट झाला!'); }
+  document.getElementById('stockForm').reset();
+  renderStock(); syncToSheet();
+});
+
+function renderStock() {
+  let list = document.getElementById('stockList'); list.innerHTML = '';
+  if (stocks.length === 0) { list.innerHTML = `<p class="text-gray-400 text-xs text-center">स्टॉक खाली आहे.</p>`; return; }
+  stocks.forEach((st, idx) => {
+    list.innerHTML += `<div class="p-2.5 bg-gray-50 border rounded-lg flex justify-between items-center text-xs"><div><b>${st.name}</b></div><div class="flex gap-2 items-center"><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded font-bold">नग: ${st.qty}</span><button type="button" onclick="editStock(${idx})" class="text-blue-600 font-bold">एडिट</button><button type="button" onclick="deleteData('stocks', ${idx})" class="text-red-500 font-bold">डिलीट</button></div></div>`;
+  });
+}
+
+function editStock(index) {
+  let st = stocks[index];
+  document.getElementById('stockName').value = st.name; document.getElementById('stockQty').value = st.qty;
+  document.getElementById('stockEditIndex').value = index; document.getElementById('stockSubmitBtn').innerText = "स्टॉक अपडेट करा"; document.getElementById('stockFormTitle').innerText = "✏️ स्टॉक माहिती बदला (Edit)";
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteData(type, index) {
+  if (confirm('रेकॉर्ड डिलीट करायचा का?')) {
+    if (type === 'clients') { clients.splice(index, 1); renderClients(); updateReminderCount(); }
+    if (type === 'students') { students.splice(index, 1); refreshBatchDropdowns(); renderStudents(); }
+    if (type === 'workshops') { workshops.splice(index, 1); refreshWorkshopDropdowns(); renderWorkshops(); }
+    if (type === 'bills') { bills.splice(index, 1); renderBills(); }
+    if (type === 'stocks') { stocks.splice(index, 1); renderStock(); }
+    syncToSheet();
+  }
+}
+
+renderAll();
+if (sessionStorage.getItem(ACCESS_SESSION_KEY) === "true") {
+  loadFromSheet();
+}
+</script>
+</body>
+</html>
