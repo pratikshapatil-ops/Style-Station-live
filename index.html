@@ -75,6 +75,7 @@
                 <div id="clientList" class="space-y-2 max-h-72 overflow-y-auto"></div>
             </div>
         </div>
+
         <div id="sectionStudent" class="tab-content space-y-6 hidden">
             <div class="bg-white p-4 rounded-xl shadow-md">
                 <h2 id="studentFormTitle" class="text-lg font-semibold text-purple-600 mb-3">🎓 नवीन विद्यार्थी माहिती भरा</h2>
@@ -177,6 +178,7 @@
                 <div id="workshopList" class="space-y-2 max-h-72 overflow-y-auto"></div>
             </div>
         </div>
+
         <div id="sectionReminder" class="tab-content space-y-6 hidden">
             <div class="bg-white p-4 rounded-xl shadow-md">
                 <h2 class="text-lg font-semibold text-yellow-700 mb-2">🔔 मासिक रिमाइंडर्स (१ महिना पूर्ण)</h2>
@@ -237,8 +239,9 @@
         </div>
 
     </main>
+
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmqJtv_qNPiy1XOyZsBfthko9bACAbqOvid0eNFxvnqw8DqY1EuH4N_V4M3Kn5Sy9B/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyz-8Ni5dICbi384vw3xCetQpan8Zb8VGn5ejNrISCRbT0NtuJ6fb4tnFbi4X3BJILN/exec";
 const ACCESS_PIN = "230800";
 const ACCESS_SESSION_KEY = "styles_station_unlocked_v1";
 
@@ -604,6 +607,7 @@ function editStudent(index) {
   document.getElementById('studentFormTitle').innerText = "✏️ विद्यार्थी माहिती बदला (Edit)";
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
 function refreshWorkshopDropdowns() {
   const selectForm = document.getElementById('workshopNumSelect');
   const filterView = document.getElementById('filterWorkshopNum');
