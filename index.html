@@ -121,9 +121,12 @@
             <div class="bg-white p-4 rounded-xl shadow-md">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
                     <h3 class="font-bold text-gray-800 text-sm">📁 बॅच फोल्डर्स व विद्यार्थी यादी</h3>
-                    <select id="filterBatchView" onchange="renderStudents()" class="p-1.5 border rounded-lg text-xs bg-purple-50 font-semibold text-purple-800">
-                        <option value="ALL">सर्व बॅच (All Batches)</option>
-                    </select>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="loadFromSheet()" class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded font-semibold">🔄 रिफ्रेश डेटा</button>
+                        <select id="filterBatchView" onchange="renderStudents()" class="p-1.5 border rounded-lg text-xs bg-purple-50 font-semibold text-purple-800">
+                            <option value="ALL">सर्व बॅच (All Batches)</option>
+                        </select>
+                    </div>
                 </div>
                 <div id="batchFoldersBar" class="flex flex-wrap gap-1.5 mb-3"></div>
                 <input type="text" id="searchStudent" placeholder="🔍 नाव किंवा पत्ता शोधा..." class="w-full p-2 mb-3 border rounded-lg text-sm" onkeyup="renderStudents()">
@@ -309,16 +312,6 @@ function saveLocal() {
   localStorage.setItem('stocks', JSON.stringify(stocks));
 }
 
-function buildFlatRecords() {
-  let records = [];
-  clients.forEach(c => records.push({ type: "Client", name: c.name, phone: c.phone, serviceOrCourse: c.service, dateOrPaid: c.date, totalOrQty: "" }));
-  students.forEach(s => records.push({ type: "Student", name: s.name, phone: s.address || "", serviceOrCourse: `${s.course} | ${s.batchFolder || formatBatchFolderName(s.batchNum || 1)}`, dateOrPaid: s.paid, totalOrQty: s.total }));
-  workshops.forEach(w => records.push({ type: "Workshop", name: w.name, phone: w.phone, serviceOrCourse: `Workshop-${w.num} | ${w.address}`, dateOrPaid: w.fee, totalOrQty: w.num }));
-  bills.forEach(b => records.push({ type: "Bill", name: b.customer, phone: b.phone || "", serviceOrCourse: b.service, dateOrPaid: b.date || getTodayDateStr(), totalOrQty: b.amount }));
-  stocks.forEach(st => records.push({ type: "Stock", name: st.name, phone: "", serviceOrCourse: "", dateOrPaid: st.qty, totalOrQty: "" }));
-  return records;
-}
-
 async function syncToSheet() {
   saveLocal();
   if (!SCRIPT_URL || SCRIPT_URL === "PASTE_YOUR_WEB_APP_URL_HERE") return;
@@ -327,7 +320,10 @@ async function syncToSheet() {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "syncAll", records: buildFlatRecords() })
+      body: JSON.stringify({
+        action: "syncAll",
+        data: { clients, students, workshops, bills, stocks }
+      })
     });
   } catch (err) {}
 }
@@ -338,27 +334,17 @@ async function loadFromSheet() {
     return;
   }
   try {
-    const res = await fetch(SCRIPT_URL);
-    const rows = await res.json();
-    if (Array.isArray(rows) && rows.length > 0) {
-      clients = []; students = []; workshops = []; bills = []; stocks = [];
-      rows.forEach(r => {
-        if (r.type === "Client") clients.push({ name: r.name, phone: r.phone, service: r.serviceOrCourse, date: r.dateOrPaid });
-        else if (r.type === "Student") {
-          let parts = String(r.serviceOrCourse || '').split(' | ');
-          let bFolder = parts[1] || formatBatchFolderName(1);
-          let matchNum = (bFolder.match(/\d+/) || ["1"])[0];
-          ensureBatchExists(matchNum);
-          students.push({ name: r.name, address: r.phone || "", batchNum: Number(matchNum), batchFolder: bFolder, course: parts[0] || "", paid: Number(r.dateOrPaid) || 0, total: Number(r.totalOrQty) || 0 });
-        }
-        else if (r.type === "Workshop") {
-          let parts = String(r.serviceOrCourse || '').split(' | ');
-          let wNum = Number(r.totalOrQty || (parts[0] || '').replace(/\D/g, '') || 1);
-          workshops.push({ num: wNum, name: r.name, phone: r.phone, address: parts[1] || "", fee: Number(r.dateOrPaid) || 0 });
-        }
-        else if (r.type === "Bill") bills.push({ customer: r.name, phone: r.phone, service: r.serviceOrCourse, date: r.dateOrPaid, amount: r.totalOrQty });
-        else if (r.type === "Stock") stocks.push({ name: r.name, qty: r.dateOrPaid });
-      });
+    const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`, { cache: "no-store" });
+    const payload = await res.json();
+    if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+      clients   = Array.isArray(payload.clients) ? payload.clients : [];
+      students  = Array.isArray(payload.students) ? payload.students : [];
+      workshops = Array.isArray(payload.workshops) ? payload.workshops : [];
+      bills     = Array.isArray(payload.bills) ? payload.bills : [];
+      stocks    = Array.isArray(payload.stocks) ? payload.stocks : [];
+
+      batches = [];
+      students.forEach(s => ensureBatchExists(s.batchNum || 1));
       saveLocal();
     }
   } catch (err) {}
@@ -542,8 +528,8 @@ document.getElementById('studentForm').addEventListener('submit', (e) => {
     batchNum: batchNum,
     batchFolder: batchFolder,
     course: document.getElementById('studentCourse').value,
-    paid: Number(document.getElementById('paidFee').value),
-    total: Number(document.getElementById('totalFee').value)
+    paid: Number(document.getElementById('paidFee').value) || 0,
+    total: Number(document.getElementById('totalFee').value) || 0
   };
 
   if (editIdx === -1) { students.push(studentData); alert(`विद्यार्थी "${batchFolder}" मध्ये सेव्ह झाला!`); }
@@ -576,12 +562,14 @@ function renderStudents() {
   filtered.forEach((s) => {
     let originalIdx = students.indexOf(s);
     let folderLabel = s.batchFolder || formatBatchFolderName(s.batchNum || 1);
-    let pending = s.total - s.paid;
+    let paidVal = Number(s.paid) || 0;
+    let totalVal = Number(s.total) || 0;
+    let pending = Math.max(0, totalVal - paidVal);
     list.innerHTML += `<div class="p-2.5 bg-gray-50 border rounded-lg flex justify-between items-center text-xs">
       <div>
         <b>${s.name}</b> <span class="bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-bold">${folderLabel}</span><br>
         <span class="text-gray-600">पत्ता: ${s.address || '-'} | कोर्स: ${s.course}</span><br>
-        भरलेली: ₹${s.paid} | बाकी: ₹${pending}
+        भरलेली: ₹${paidVal} | बाकी: ₹${pending}
       </div>
       <div class="flex gap-2 font-bold">
         <button type="button" onclick="editStudent(${originalIdx})" class="text-blue-600">एडिट</button>
@@ -645,7 +633,7 @@ document.getElementById('workshopForm').addEventListener('submit', (e) => {
     name: document.getElementById('workshopName').value,
     phone: document.getElementById('workshopPhone').value,
     address: document.getElementById('workshopAddress').value,
-    fee: Number(document.getElementById('workshopFee').value)
+    fee: Number(document.getElementById('workshopFee').value) || 0
   };
   if (editIdx === -1) { workshops.push(wData); alert('वर्कशॉप नोंद सेव्ह झाली!'); }
   else {
