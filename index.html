@@ -33,18 +33,17 @@
 
     <main id="mainDashboard" class="container mx-auto p-4 max-w-4xl hidden">
 
-        <div class="grid grid-cols-3 md:grid-cols-6 gap-2 mb-6">
-            <button type="button" onclick="switchTab('client')" id="btnClient" class="p-3 bg-pink-600 text-white rounded-xl font-bold text-xs text-center shadow">💇‍♀️ Client</button>
+        <div class="grid grid-cols-3 md:grid-cols-5 gap-2 mb-6">
+            <button type="button" onclick="switchTab('client')" id="btnClient" class="p-3 bg-pink-600 text-white rounded-xl font-bold text-xs text-center shadow">💇‍♀️ Client & Bill</button>
             <button type="button" onclick="switchTab('student')" id="btnStudent" class="p-3 bg-gray-300 text-gray-700 rounded-xl font-bold text-xs text-center">🎓 Student</button>
             <button type="button" onclick="switchTab('workshop')" id="btnWorkshop" class="p-3 bg-gray-300 text-gray-700 rounded-xl font-bold text-xs text-center">🎨 Workshop</button>
             <button type="button" onclick="switchTab('reminder')" id="btnReminder" class="p-3 bg-gray-300 text-gray-700 rounded-xl font-bold text-xs text-center flex justify-center items-center gap-1">🔔 Rem <span id="reminderBadge" class="bg-red-500 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span></button>
-            <button type="button" onclick="switchTab('billing')" id="btnBilling" class="p-3 bg-gray-300 text-gray-700 rounded-xl font-bold text-xs text-center">🧾 Billing</button>
             <button type="button" onclick="switchTab('stock')" id="btnStock" class="p-3 bg-gray-300 text-gray-700 rounded-xl font-bold text-xs text-center">📦 Stock</button>
         </div>
 
         <div id="sectionClient" class="tab-content space-y-6">
             <div class="bg-white p-4 rounded-xl shadow-md">
-                <h2 id="clientFormTitle" class="text-lg font-semibold text-pink-600 mb-3">💇‍♀️ नवीन क्लायंट माहिती भरा</h2>
+                <h2 id="clientFormTitle" class="text-lg font-semibold text-pink-600 mb-3">💇‍♀️ नवीन क्लायंट व बिल माहिती भरा</h2>
                 <form id="clientForm" class="space-y-3">
                     <input type="hidden" id="clientEditIndex" value="-1">
                     <div>
@@ -56,23 +55,29 @@
                         <input type="tel" id="clientPhone" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-pink-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-700">घेतलेली सेवा (उदा. Spa)</label>
+                        <label class="block text-xs font-medium text-gray-700">घेतलेली सेवा / प्रॉडक्ट (उदा. Spa)</label>
                         <input type="text" id="clientService" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-pink-500">
                     </div>
-                    <div>
-                        <label class="block text-xs font-medium text-gray-700">सेवेची तारीख</label>
-                        <input type="date" id="clientDate" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-pink-500">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700">बिल रक्कम (₹)</label>
+                            <input type="number" min="0" value="0" id="clientAmount" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-pink-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700">सेवेची तारीख</label>
+                            <input type="date" id="clientDate" required class="w-full mt-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-pink-500">
+                        </div>
                     </div>
-                    <button type="submit" id="clientSubmitBtn" class="w-full bg-pink-600 text-white py-2 rounded-lg text-sm font-semibold">क्लायंट सेव्ह करा</button>
+                    <button type="submit" id="clientSubmitBtn" class="w-full bg-pink-600 text-white py-2 rounded-lg text-sm font-semibold">क्लायंट व बिल सेव्ह करा</button>
                 </form>
             </div>
             <div class="bg-white p-4 rounded-xl shadow-md">
                 <div class="flex justify-between items-center mb-2">
-                    <h3 class="font-bold text-gray-800 text-sm">📋 जुनी क्लायंट यादी</h3>
+                    <h3 class="font-bold text-gray-800 text-sm">📋 क्लायंट व बिल यादी</h3>
                     <button type="button" onclick="loadFromSheet()" class="text-xs bg-pink-100 text-pink-700 px-2 py-1 rounded font-semibold">🔄 रिफ्रेश डेटा</button>
                 </div>
                 <input type="text" id="searchClient" placeholder="🔍 शोधा..." class="w-full p-2 mb-3 border rounded-lg text-sm" onkeyup="renderClients()">
-                <div id="clientList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+                <div id="clientList" class="space-y-2 max-h-96 overflow-y-auto"></div>
             </div>
         </div>
 
@@ -189,36 +194,6 @@
             </div>
         </div>
 
-        <div id="sectionBilling" class="tab-content space-y-6 hidden">
-            <div class="bg-white p-4 rounded-xl shadow-md">
-                <h2 id="billingFormTitle" class="text-lg font-semibold text-green-600 mb-3">🧾 बिल आणि PDF पावती तयार करा</h2>
-                <form id="billingForm" class="space-y-3">
-                    <input type="hidden" id="billingEditIndex" value="-1">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-700">ग्राहकाचे नाव</label>
-                        <input type="text" id="billCustomer" required class="w-full mt-1 p-2 border rounded-lg text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-gray-700">मोबाइल नंबर (WhatsApp साठी)</label>
-                        <input type="tel" id="billPhone" required class="w-full mt-1 p-2 border rounded-lg text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-gray-700">सेवा / प्रॉडक्ट</label>
-                        <input type="text" id="billService" required class="w-full mt-1 p-2 border rounded-lg text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-gray-700">रक्कम (₹)</label>
-                        <input type="number" id="billAmount" required class="w-full mt-1 p-2 border rounded-lg text-sm">
-                    </div>
-                    <button type="submit" id="billingSubmitBtn" class="w-full bg-green-600 text-white py-2 rounded-lg text-sm font-semibold">बिल सेव्ह करा</button>
-                </form>
-            </div>
-            <div class="bg-white p-4 rounded-xl shadow-md">
-                <h3 class="font-bold text-gray-800 mb-2 text-sm">📋 जुनी बिल्स (PDF डाऊनलोड आणि शेअर)</h3>
-                <div id="billingList" class="space-y-2 max-h-60 overflow-y-auto"></div>
-            </div>
-        </div>
-
         <div id="sectionStock" class="tab-content space-y-6 hidden">
             <div class="bg-white p-4 rounded-xl shadow-md">
                 <h2 id="stockFormTitle" class="text-lg font-semibold text-blue-600 mb-3">📦 प्रॉडक्ट स्टॉक जोडा</h2>
@@ -244,7 +219,7 @@
     </main>
 
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxiWniI-OYirWw5V83e2NbGXiqEKKYGShEYSXrjKFjTO11ptClPRUZXE3tYgf11UV8m/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwvBW2A8m140bgljbImW36-K346fdJTRqhNKyKm9qjhRJAaHZtGZx9j0CWoJ6sv1z-tlg/exec";
 const ACCESS_PIN = "230800";
 const ACCESS_SESSION_KEY = "styles_station_unlocked_v1";
 
@@ -283,7 +258,6 @@ let clients = JSON.parse(localStorage.getItem('clients')) || [];
 let students = JSON.parse(localStorage.getItem('students')) || [];
 let batches = JSON.parse(localStorage.getItem('batches')) || [];
 let workshops = JSON.parse(localStorage.getItem('workshops')) || [];
-let bills = JSON.parse(localStorage.getItem('bills')) || [];
 let stocks = JSON.parse(localStorage.getItem('stocks')) || [];
 
 const marathiDigits = ['०','१','२','३','४','५','६','७','८','९'];
@@ -308,7 +282,6 @@ function saveLocal() {
   localStorage.setItem('students', JSON.stringify(students));
   localStorage.setItem('batches', JSON.stringify(batches));
   localStorage.setItem('workshops', JSON.stringify(workshops));
-  localStorage.setItem('bills', JSON.stringify(bills));
   localStorage.setItem('stocks', JSON.stringify(stocks));
 }
 
@@ -322,7 +295,7 @@ async function syncToSheet() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "syncAll",
-        data: { clients, students, workshops, bills, stocks }
+        data: { clients, students, workshops, stocks }
       })
     });
   } catch (err) {}
@@ -340,7 +313,6 @@ async function loadFromSheet() {
       clients   = Array.isArray(payload.clients) ? payload.clients : [];
       students  = Array.isArray(payload.students) ? payload.students : [];
       workshops = Array.isArray(payload.workshops) ? payload.workshops : [];
-      bills     = Array.isArray(payload.bills) ? payload.bills : [];
       stocks    = Array.isArray(payload.stocks) ? payload.stocks : [];
 
       batches = [];
@@ -359,13 +331,12 @@ function renderAll() {
   renderStudents();
   renderWorkshops();
   renderReminders();
-  renderBills();
   renderStock();
   updateReminderCount();
 }
 
 function switchTab(tabName) {
-  const tabs = ['client', 'student', 'workshop', 'reminder', 'billing', 'stock'];
+  const tabs = ['client', 'student', 'workshop', 'reminder', 'stock'];
   tabs.forEach(t => {
     let cap = t.charAt(0).toUpperCase() + t.slice(1);
     let sec = document.getElementById('section' + cap);
@@ -397,9 +368,6 @@ function switchTab(tabName) {
   } else if (tabName === 'reminder') {
     if (activeBtn) activeBtn.className = "p-3 bg-yellow-600 text-white rounded-xl font-bold text-xs text-center shadow flex justify-center items-center gap-1";
     renderReminders();
-  } else if (tabName === 'billing') {
-    if (activeBtn) activeBtn.className = "p-3 bg-green-600 text-white rounded-xl font-bold text-xs text-center shadow";
-    renderBills();
   } else if (tabName === 'stock') {
     if (activeBtn) activeBtn.className = "p-3 bg-blue-600 text-white rounded-xl font-bold text-xs text-center shadow";
     renderStock();
@@ -412,6 +380,12 @@ function instaFooterText() {
   return `Instagram 1: ${INSTA_1}\nInstagram 2: ${INSTA_2}`;
 }
 
+function formatWaPhone(phone) {
+  const clean = String(phone || '').replace(/\D/g, '');
+  if (!clean) return '';
+  return clean.length === 10 ? `91${clean}` : clean;
+}
+
 document.getElementById('clientForm').addEventListener('submit', (e) => {
   e.preventDefault();
   let editIdx = Number(document.getElementById('clientEditIndex').value);
@@ -419,40 +393,57 @@ document.getElementById('clientForm').addEventListener('submit', (e) => {
     name: document.getElementById('clientName').value,
     phone: document.getElementById('clientPhone').value,
     service: document.getElementById('clientService').value,
+    amount: String(Number(document.getElementById('clientAmount').value) || 0),
     date: document.getElementById('clientDate').value
   };
-  if (editIdx === -1) { clients.push(clientData); alert('क्लायंट सेव्ह झाला!'); }
-  else {
+  if (editIdx === -1) {
+    clients.push(clientData);
+    alert('क्लायंट व बिल सेव्ह झाले!');
+  } else {
     clients[editIdx] = clientData;
     document.getElementById('clientEditIndex').value = "-1";
-    document.getElementById('clientSubmitBtn').innerText = "क्लायंट सेव्ह करा";
-    document.getElementById('clientFormTitle').innerText = "💇‍♀️ नवीन क्लायंट माहिती भरा";
-    alert('क्लायंट अपडेट झाला!');
+    document.getElementById('clientSubmitBtn').innerText = "क्लायंट व बिल सेव्ह करा";
+    document.getElementById('clientFormTitle').innerText = "💇‍♀️ नवीन क्लायंट व बिल माहिती भरा";
+    alert('क्लायंट व बिल अपडेट झाले!');
   }
   document.getElementById('clientForm').reset();
+  document.getElementById('clientAmount').value = "0";
   renderClients(); updateReminderCount(); syncToSheet();
 });
 
 function renderClients() {
   let list = document.getElementById('clientList'); list.innerHTML = '';
   let search = document.getElementById('searchClient').value.toLowerCase();
-  let filtered = clients.filter(c => c.name.toLowerCase().includes(search) || String(c.phone).includes(search));
+  let filtered = clients.filter(c => c.name.toLowerCase().includes(search) || String(c.phone).includes(search) || String(c.service || '').toLowerCase().includes(search));
   if (filtered.length === 0) { list.innerHTML = `<p class="text-gray-400 text-xs text-center">डेटा नाही.</p>`; return; }
+
   filtered.forEach((c) => {
     let originalIdx = clients.indexOf(c);
-    let cleanPhone = String(c.phone || '').replace(/\D/g, '');
-    let waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+    let waPhone = formatWaPhone(c.phone);
+    let amountVal = c.amount || 0;
+    let billDate = c.date || getTodayDateStr();
+
     let groupText = `${WA_GROUP_INVITE}\n\n${instaFooterText()}`;
     let groupUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(groupText)}`;
 
-    list.innerHTML += `<div class="p-2.5 bg-gray-50 border rounded-lg flex justify-between items-start gap-2 text-xs">
-      <div><b>${c.name}</b> (${c.phone})<br><span class="text-gray-600">${c.service} | ${c.date}</span></div>
-      <div class="flex flex-col items-end gap-1.5 font-bold shrink-0">
-        <div class="flex gap-2">
+    let waMsg = `✨ *Styles Station Unisex Salon & Academy* ✨\n_"Where style and passion are born"_\n--------------------------------\nग्राहक: ${c.name}\nसेवा: ${c.service}\nएकूण रक्कम: ₹${amountVal}\nतारीख: ${billDate}\n--------------------------------\nधन्यवाद! 🙏\n${instaFooterText()}`;
+    let billUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`;
+
+    list.innerHTML += `<div class="p-2.5 bg-gray-50 border rounded-lg flex flex-col gap-2 text-xs">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <b>${c.name}</b> (${c.phone})<br>
+          <span class="text-gray-600">${c.service} | ${billDate}</span> | <span class="text-green-700 font-bold">₹${amountVal}</span>
+        </div>
+        <div class="flex gap-2 font-bold shrink-0">
           <button type="button" onclick="editClient(${originalIdx})" class="text-blue-600">एडिट</button>
           <button type="button" onclick="deleteData('clients', ${originalIdx})" class="text-red-500">डिलीट</button>
         </div>
-        <a href="${groupUrl}" target="_blank" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-[11px] font-bold">add Group</a>
+      </div>
+      <div class="flex flex-wrap gap-2 pt-1 border-t">
+        <button type="button" onclick="downloadClientPDF(${originalIdx})" class="flex-1 bg-red-600 text-white py-1.5 rounded font-bold text-center">📄 PDF डाऊनलोड</button>
+        <a href="${billUrl}" target="_blank" class="flex-1 bg-green-600 text-white py-1.5 rounded font-bold text-center">💬 WhatsApp बिल</a>
+        <a href="${groupUrl}" target="_blank" class="bg-emerald-600 text-white px-2.5 py-1.5 rounded font-bold text-center">add Group</a>
       </div>
     </div>`;
   });
@@ -463,11 +454,51 @@ function editClient(index) {
   document.getElementById('clientName').value = c.name;
   document.getElementById('clientPhone').value = c.phone;
   document.getElementById('clientService').value = c.service;
+  document.getElementById('clientAmount').value = c.amount || 0;
   document.getElementById('clientDate').value = c.date;
   document.getElementById('clientEditIndex').value = index;
-  document.getElementById('clientSubmitBtn').innerText = "क्लायंट अपडेट करा";
-  document.getElementById('clientFormTitle').innerText = "✏️ क्लायंट माहिती बदला (Edit)";
+  document.getElementById('clientSubmitBtn').innerText = "क्लायंट व बिल अपडेट करा";
+  document.getElementById('clientFormTitle').innerText = "✏️ क्लायंट व बिल माहिती बदला (Edit)";
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function downloadClientPDF(index) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: [148, 210] });
+  let c = clients[index];
+  if (!c) return;
+  let billDate = c.date || getTodayDateStr();
+  let amountVal = c.amount || 0;
+
+  doc.setFillColor(219, 39, 119); doc.rect(0, 0, 148, 42, "F");
+  doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+  doc.text("Styles Station Unisex Salon & Academy", 74, 14, { align: "center" });
+  doc.setFont("helvetica", "italic"); doc.setFontSize(8.5);
+  doc.text('"Where style and passion are born"', 74, 21, { align: "center" });
+  doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
+  doc.text("IG 1: @style_station_unisex_saloon", 74, 29, { align: "center" });
+  doc.text("IG 2: @style_station_mekover_teju", 74, 35, { align: "center" });
+
+  doc.setTextColor(40, 40, 40); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+  doc.text("INVOICE / RECEIPT", 74, 53, { align: "center" });
+  doc.setFontSize(9); doc.setFont("helvetica", "normal");
+  doc.text(`Receipt No: #SS-${1001 + index}`, 14, 64); doc.text(`Date: ${billDate}`, 134, 64, { align: "right" });
+  doc.setDrawColor(200, 200, 200); doc.line(14, 68, 134, 68);
+  doc.setFont("helvetica", "bold"); doc.text("Customer Details:", 14, 77);
+  doc.setFont("helvetica", "normal"); doc.text(`Name: ${c.name}`, 14, 84);
+  if (c.phone) doc.text(`Mobile: ${c.phone}`, 14, 90);
+  doc.setFillColor(243, 244, 246); doc.rect(14, 98, 120, 9, "F");
+  doc.setFont("helvetica", "bold"); doc.text("Service / Product Description", 18, 104); doc.text("Amount", 130, 104, { align: "right" });
+  doc.setFont("helvetica", "normal"); doc.text(c.service || "-", 18, 115); doc.text(`Rs. ${amountVal}/-`, 130, 115, { align: "right" });
+  doc.line(14, 122, 134, 122);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text(`Total Paid: Rs. ${amountVal}/-`, 130, 131, { align: "right" });
+
+  doc.setDrawColor(219, 39, 119); doc.line(14, 162, 134, 162);
+  doc.setFontSize(9); doc.setTextColor(219, 39, 119); doc.text("Thank you for visiting Styles Station!", 74, 169, { align: "center" });
+  doc.setFontSize(8); doc.setTextColor(80, 80, 80);
+  doc.textWithLink("Instagram: @style_station_unisex_saloon", 74, 177, { align: "center", url: INSTA_1 });
+  doc.textWithLink("Instagram: @style_station_mekover_teju", 74, 184, { align: "center", url: INSTA_2 });
+  doc.save(`Styles_Station_Bill_${String(c.name || "Client").replace(/\s+/g, "_")}.pdf`);
 }
 
 function refreshBatchDropdowns() {
@@ -695,10 +726,14 @@ function renderReminders() {
   let list = document.getElementById('reminderList'); list.innerHTML = '';
   let today = getTodayDateStr(); let html = '';
   clients.forEach(c => {
-    let remDate = new Date(c.date); remDate.setMonth(remDate.getMonth() + 1);
+    if (!c.date) return;
+    let remDate = new Date(c.date);
+    if (isNaN(remDate.getTime())) return;
+    remDate.setMonth(remDate.getMonth() + 1);
     if (remDate.toISOString().split('T')[0] <= today) {
+      let waPhone = formatWaPhone(c.phone);
       let msg = `नमस्कार ${c.name}, Styles Station Unisex Salon & Academy मधून संपर्क करत आहोत. महिनाभरापूर्वी तुम्ही आमच्याकडे ${c.service} सर्व्हिस घेतली होती. तुमच्या स्कीन आणि हेअर केअरची काळजी घेण्यासाठी आम्ही पुन्हा एकदा तुमच्या स्वागतासाठी तयार आहोत. अपॉइंटमेंट बुक करण्यासाठी संपर्क करा. धन्यवाद! ✨\n\n${instaFooterText()}`;
-      html += `<div class="p-3 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg flex justify-between items-center text-xs"><div><b>${c.name}</b> (${c.phone})<br><span class="text-yellow-700">${c.service} साठी १ महिना पूर्ण!</span></div><a href="https://wa.me/91${c.phone}?text=${encodeURIComponent(msg)}" target="_blank" class="bg-green-600 text-white px-2.5 py-1.5 rounded font-bold">WhatsApp</a></div>`;
+      html += `<div class="p-3 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg flex justify-between items-center text-xs"><div><b>${c.name}</b> (${c.phone})<br><span class="text-yellow-700">${c.service} साठी १ महिना पूर्ण!</span></div><a href="https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}" target="_blank" class="bg-green-600 text-white px-2.5 py-1.5 rounded font-bold">WhatsApp</a></div>`;
     }
   });
   list.innerHTML = html || `<p class="text-gray-500 text-xs text-center py-4">सध्या कोणतेही रिमाइंडर्स नाहीत.</p>`;
@@ -706,70 +741,14 @@ function renderReminders() {
 
 function updateReminderCount() {
   let today = getTodayDateStr(); let count = 0;
-  clients.forEach(c => { let remDate = new Date(c.date); remDate.setMonth(remDate.getMonth() + 1); if (remDate.toISOString().split('T')[0] <= today) count++; });
-  document.getElementById('reminderBadge').innerText = count;
-}
-
-document.getElementById('billingForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  let editIdx = Number(document.getElementById('billingEditIndex').value);
-  let billData = { customer: document.getElementById('billCustomer').value, phone: document.getElementById('billPhone').value, service: document.getElementById('billService').value, amount: document.getElementById('billAmount').value, date: getTodayDateStr() };
-  if (editIdx === -1) { bills.push(billData); alert('बिल सेव्ह झाले! खालील यादीतून PDF डाऊनलोड करू शकता.'); }
-  else { bills[editIdx] = billData; document.getElementById('billingEditIndex').value = "-1"; document.getElementById('billingSubmitBtn').innerText = "बिल सेव्ह करा"; document.getElementById('billingFormTitle').innerText = "🧾 बिल आणि PDF पावती तयार करा"; alert('बिल अपडेट झाले!'); }
-  document.getElementById('billingForm').reset();
-  renderBills(); syncToSheet();
-});
-
-function renderBills() {
-  let list = document.getElementById('billingList'); list.innerHTML = '';
-  if (bills.length === 0) { list.innerHTML = `<p class="text-gray-400 text-xs text-center">कोणतेही बिल नाही.</p>`; return; }
-  bills.forEach((b, idx) => {
-    let waMsg = `✨ *Styles Station Unisex Salon & Academy* ✨\n_"Where style and passion are born"_\n--------------------------------\nग्राहक: ${b.customer}\nसेवा: ${b.service}\nएकूण रक्कम: ₹${b.amount}\nतारीख: ${b.date || getTodayDateStr()}\n--------------------------------\nधन्यवाद! 🙏\n${instaFooterText()}`;
-    let phoneLink = b.phone ? `91${b.phone}` : '';
-    list.innerHTML += `<div class="p-2.5 bg-gray-50 border rounded-lg flex flex-col gap-2 text-xs"><div class="flex justify-between items-center"><div><b>${b.customer}</b> ${b.phone ? '(' + b.phone + ')' : ''}<br><span class="text-gray-600">${b.service}</span> | <span class="text-green-600 font-bold">₹${b.amount}</span></div><div class="flex gap-2 font-bold"><button type="button" onclick="editBill(${idx})" class="text-blue-600">एडिट</button><button type="button" onclick="deleteData('bills', ${idx})" class="text-red-500">डिलीट</button></div></div><div class="flex gap-2 pt-1 border-t"><button type="button" onclick="downloadBillPDF(${idx})" class="flex-1 bg-red-600 text-white py-1.5 rounded font-bold text-center">📄 PDF डाऊनलोड</button><a href="https://wa.me/${phoneLink}?text=${encodeURIComponent(waMsg)}" target="_blank" class="flex-1 bg-green-600 text-white py-1.5 rounded font-bold text-center">💬 WhatsApp पाठवा</a></div></div>`;
+  clients.forEach(c => {
+    if (!c.date) return;
+    let remDate = new Date(c.date);
+    if (isNaN(remDate.getTime())) return;
+    remDate.setMonth(remDate.getMonth() + 1);
+    if (remDate.toISOString().split('T')[0] <= today) count++;
   });
-}
-
-function downloadBillPDF(index) {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ unit: "mm", format: [148, 210] });
-  let b = bills[index]; let billDate = b.date || getTodayDateStr();
-  doc.setFillColor(219, 39, 119); doc.rect(0, 0, 148, 42, "F");
-  doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
-  doc.text("Styles Station Unisex Salon & Academy", 74, 14, { align: "center" });
-  doc.setFont("helvetica", "italic"); doc.setFontSize(8.5);
-  doc.text('"Where style and passion are born"', 74, 21, { align: "center" });
-  doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
-  doc.text("IG 1: @style_station_unisex_saloon", 74, 29, { align: "center" });
-  doc.text("IG 2: @style_station_mekover_teju", 74, 35, { align: "center" });
-
-  doc.setTextColor(40, 40, 40); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
-  doc.text("INVOICE / RECEIPT", 74, 53, { align: "center" });
-  doc.setFontSize(9); doc.setFont("helvetica", "normal");
-  doc.text(`Receipt No: #SS-${1001 + index}`, 14, 64); doc.text(`Date: ${billDate}`, 134, 64, { align: "right" });
-  doc.setDrawColor(200, 200, 200); doc.line(14, 68, 134, 68);
-  doc.setFont("helvetica", "bold"); doc.text("Customer Details:", 14, 77);
-  doc.setFont("helvetica", "normal"); doc.text(`Name: ${b.customer}`, 14, 84);
-  if (b.phone) doc.text(`Mobile: ${b.phone}`, 14, 90);
-  doc.setFillColor(243, 244, 246); doc.rect(14, 98, 120, 9, "F");
-  doc.setFont("helvetica", "bold"); doc.text("Service / Product Description", 18, 104); doc.text("Amount", 130, 104, { align: "right" });
-  doc.setFont("helvetica", "normal"); doc.text(b.service, 18, 115); doc.text(`Rs. ${b.amount}/-`, 130, 115, { align: "right" });
-  doc.line(14, 122, 134, 122);
-  doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text(`Total Paid: Rs. ${b.amount}/-`, 130, 131, { align: "right" });
-
-  doc.setDrawColor(219, 39, 119); doc.line(14, 162, 134, 162);
-  doc.setFontSize(9); doc.setTextColor(219, 39, 119); doc.text("Thank you for visiting Styles Station!", 74, 169, { align: "center" });
-  doc.setFontSize(8); doc.setTextColor(80, 80, 80);
-  doc.textWithLink("Instagram: @style_station_unisex_saloon", 74, 177, { align: "center", url: INSTA_1 });
-  doc.textWithLink("Instagram: @style_station_mekover_teju", 74, 184, { align: "center", url: INSTA_2 });
-  doc.save(`Styles_Station_Bill_${b.customer}.pdf`);
-}
-
-function editBill(index) {
-  let b = bills[index];
-  document.getElementById('billCustomer').value = b.customer; document.getElementById('billPhone').value = b.phone || ''; document.getElementById('billService').value = b.service; document.getElementById('billAmount').value = b.amount;
-  document.getElementById('billingEditIndex').value = index; document.getElementById('billingSubmitBtn').innerText = "बिल अपडेट करा"; document.getElementById('billingFormTitle').innerText = "✏️ बिल माहिती बदला (Edit)";
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('reminderBadge').innerText = count;
 }
 
 document.getElementById('stockForm').addEventListener('submit', (e) => {
@@ -802,7 +781,6 @@ function deleteData(type, index) {
     if (type === 'clients') { clients.splice(index, 1); renderClients(); updateReminderCount(); }
     if (type === 'students') { students.splice(index, 1); refreshBatchDropdowns(); renderStudents(); }
     if (type === 'workshops') { workshops.splice(index, 1); refreshWorkshopDropdowns(); renderWorkshops(); }
-    if (type === 'bills') { bills.splice(index, 1); renderBills(); }
     if (type === 'stocks') { stocks.splice(index, 1); renderStock(); }
     syncToSheet();
   }
