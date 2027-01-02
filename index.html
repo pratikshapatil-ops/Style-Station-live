@@ -259,6 +259,7 @@ let students = JSON.parse(localStorage.getItem('students')) || [];
 let batches = JSON.parse(localStorage.getItem('batches')) || [];
 let workshops = JSON.parse(localStorage.getItem('workshops')) || [];
 let stocks = JSON.parse(localStorage.getItem('stocks')) || [];
+let reminderSentLog = JSON.parse(localStorage.getItem('reminderSentLog')) || {};
 
 const marathiDigits = ['०','१','२','३','४','५','६','७','८','९'];
 function toMarathiNum(num) {
@@ -283,6 +284,7 @@ function saveLocal() {
   localStorage.setItem('batches', JSON.stringify(batches));
   localStorage.setItem('workshops', JSON.stringify(workshops));
   localStorage.setItem('stocks', JSON.stringify(stocks));
+  localStorage.setItem('reminderSentLog', JSON.stringify(reminderSentLog));
 }
 
 async function syncToSheet() {
@@ -417,7 +419,7 @@ function renderClients() {
   let filtered = clients.filter(c => c.name.toLowerCase().includes(search) || String(c.phone).includes(search) || String(c.service || '').toLowerCase().includes(search));
   if (filtered.length === 0) { list.innerHTML = `<p class="text-gray-400 text-xs text-center">डेटा नाही.</p>`; return; }
 
-  filtered.forEach((c) => {
+  filtered.slice().reverse().forEach((c) => {
     let originalIdx = clients.indexOf(c);
     let waPhone = formatWaPhone(c.phone);
     let amountVal = c.amount || 0;
@@ -590,7 +592,7 @@ function renderStudents() {
   });
 
   if (filtered.length === 0) { list.innerHTML = `<p class="text-gray-400 text-xs text-center">डेटा नाही.</p>`; return; }
-  filtered.forEach((s) => {
+  filtered.slice().reverse().forEach((s) => {
     let originalIdx = students.indexOf(s);
     let folderLabel = s.batchFolder || formatBatchFolderName(s.batchNum || 1);
     let paidVal = Number(s.paid) || 0;
@@ -692,7 +694,7 @@ function renderWorkshops() {
   });
 
   if (filtered.length === 0) { list.innerHTML = `<p class="text-gray-400 text-xs text-center">डेटा नाही.</p>`; return; }
-  filtered.forEach((w) => {
+  filtered.slice().reverse().forEach((w) => {
     let originalIdx = workshops.indexOf(w);
     list.innerHTML += `<div class="p-2.5 bg-gray-50 border rounded-lg flex justify-between items-center text-xs">
       <div>
@@ -722,31 +724,58 @@ function editWorkshop(index) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function getClientReminderKey(c, idx) {
+  const phone = String(c.phone || '').replace(/\D/g, '');
+  const baseDate = String(c.date || '');
+  return phone || `${c.name || 'client'}_${baseDate}_${idx}`;
+}
+
+function getCurrentYearMonth() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function isReminderDueForClient(c, idx, todayStr) {
+  if (!c.date) return false;
+  const remDate = new Date(c.date);
+  if (isNaN(remDate.getTime())) return false;
+  remDate.setMonth(remDate.getMonth() + 1);
+  if (remDate.toISOString().split('T')[0] > todayStr) return false;
+
+  const key = getClientReminderKey(c, idx);
+  return reminderSentLog[key] !== getCurrentYearMonth();
+}
+
+function markReminderSent(clientIndex) {
+  const c = clients[clientIndex];
+  if (!c) return;
+  const key = getClientReminderKey(c, clientIndex);
+  reminderSentLog[key] = getCurrentYearMonth();
+  localStorage.setItem('reminderSentLog', JSON.stringify(reminderSentLog));
+  renderReminders();
+  updateReminderCount();
+}
+
 function renderReminders() {
   let list = document.getElementById('reminderList'); list.innerHTML = '';
-  let today = getTodayDateStr(); let html = '';
-  clients.forEach(c => {
-    if (!c.date) return;
-    let remDate = new Date(c.date);
-    if (isNaN(remDate.getTime())) return;
-    remDate.setMonth(remDate.getMonth() + 1);
-    if (remDate.toISOString().split('T')[0] <= today) {
+  let today = getTodayDateStr(); let items = [];
+  clients.forEach((c, idx) => {
+    if (isReminderDueForClient(c, idx, today)) {
       let waPhone = formatWaPhone(c.phone);
       let msg = `नमस्कार ${c.name}, Styles Station Unisex Salon & Academy मधून संपर्क करत आहोत. महिनाभरापूर्वी तुम्ही आमच्याकडे ${c.service} सर्व्हिस घेतली होती. तुमच्या स्कीन आणि हेअर केअरची काळजी घेण्यासाठी आम्ही पुन्हा एकदा तुमच्या स्वागतासाठी तयार आहोत. अपॉइंटमेंट बुक करण्यासाठी संपर्क करा. धन्यवाद! ✨\n\n${instaFooterText()}`;
-      html += `<div class="p-3 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg flex justify-between items-center text-xs"><div><b>${c.name}</b> (${c.phone})<br><span class="text-yellow-700">${c.service} साठी १ महिना पूर्ण!</span></div><a href="https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}" target="_blank" class="bg-green-600 text-white px-2.5 py-1.5 rounded font-bold">WhatsApp</a></div>`;
+      items.push(`<div class="p-3 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg flex justify-between items-center gap-2 text-xs">
+        <div><b>${c.name}</b> (${c.phone})<br><span class="text-yellow-700">${c.service} साठी १ महिना पूर्ण!</span></div>
+        <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}" target="_blank" onclick="markReminderSent(${idx})" class="bg-green-600 text-white px-2.5 py-1.5 rounded font-bold shrink-0">WhatsApp</a>
+      </div>`);
     }
   });
-  list.innerHTML = html || `<p class="text-gray-500 text-xs text-center py-4">सध्या कोणतेही रिमाइंडर्स नाहीत.</p>`;
+  list.innerHTML = items.reverse().join('') || `<p class="text-gray-500 text-xs text-center py-4">सध्या कोणतेही रिमाइंडर्स नाहीत.</p>`;
 }
 
 function updateReminderCount() {
   let today = getTodayDateStr(); let count = 0;
-  clients.forEach(c => {
-    if (!c.date) return;
-    let remDate = new Date(c.date);
-    if (isNaN(remDate.getTime())) return;
-    remDate.setMonth(remDate.getMonth() + 1);
-    if (remDate.toISOString().split('T')[0] <= today) count++;
+  clients.forEach((c, idx) => {
+    if (isReminderDueForClient(c, idx, today)) count++;
   });
   document.getElementById('reminderBadge').innerText = count;
 }
@@ -764,7 +793,7 @@ document.getElementById('stockForm').addEventListener('submit', (e) => {
 function renderStock() {
   let list = document.getElementById('stockList'); list.innerHTML = '';
   if (stocks.length === 0) { list.innerHTML = `<p class="text-gray-400 text-xs text-center">स्टॉक खाली आहे.</p>`; return; }
-  stocks.forEach((st, idx) => {
+  stocks.map((st, idx) => ({ st, idx })).reverse().forEach(({ st, idx }) => {
     list.innerHTML += `<div class="p-2.5 bg-gray-50 border rounded-lg flex justify-between items-center text-xs"><div><b>${st.name}</b></div><div class="flex gap-2 items-center"><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded font-bold">नग: ${st.qty}</span><button type="button" onclick="editStock(${idx})" class="text-blue-600 font-bold">एडिट</button><button type="button" onclick="deleteData('stocks', ${idx})" class="text-red-500 font-bold">डिलीट</button></div></div>`;
   });
 }
